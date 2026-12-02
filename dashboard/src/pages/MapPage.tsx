@@ -336,9 +336,15 @@ export function MapPage() {
   const toggle3d = () => {
     const next = !is3d;
     setIs3d(next);
+    // Never pass `bearing: undefined`: MapLibre turns it into NaN, the camera
+    // matrix can't be inverted and the whole map (and React tree) crashes.
     mapRef.current
       ?.getMap()
-      .easeTo({ pitch: next ? PLAYBACK_PITCH : 0, bearing: next ? undefined : 0, duration: 600 });
+      .easeTo(
+        next
+          ? { pitch: PLAYBACK_PITCH, duration: 600 }
+          : { pitch: 0, bearing: 0, duration: 600 },
+      );
   };
 
   // Changing session invalidates any running playback.

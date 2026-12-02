@@ -99,7 +99,7 @@ export function ActivePatrolScreen({ navigation }: Props) {
     ? [fix.lng, fix.lat]
     : nextCheckpoint
       ? [nextCheckpoint.lng, nextCheckpoint.lat]
-      : [-78.4833, -0.184];
+      : [-79.92, -2.16]; // Guayaquil, until the first GPS fix arrives
 
   const gps = gpsStatus(fix);
 
