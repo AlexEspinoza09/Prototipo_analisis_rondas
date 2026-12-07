@@ -105,6 +105,8 @@ export async function startTracking(sessionId: number): Promise<void> {
   setKv('active_session_id', String(sessionId));
   setKv('active_session_started', String(Date.now()));
   deleteKv('last_point_ts');
+  // A fix left over from an earlier round would show as live GPS on screen.
+  deleteKv('last_fix');
   await Location.startLocationUpdatesAsync(LOCATION_TASK, {
     accuracy: Location.Accuracy.High,
     timeInterval: GPS_INTERVAL_MS,
@@ -115,6 +117,17 @@ export async function startTracking(sessionId: number): Promise<void> {
       killServiceOnDestroy: false,
     },
   });
+}
+
+/**
+ * Restarts GPS and sensor capture for a round resumed after an app restart.
+ * When only the UI was closed the foreground service is still running and
+ * this does nothing; after a phone reboot or a force-stop nothing is, and the
+ * round would sit on screen recording nothing.
+ */
+export async function resumeTracking(sessionId: number): Promise<void> {
+  if (await Location.hasStartedLocationUpdatesAsync(LOCATION_TASK)) return;
+  await startTracking(sessionId);
 }
 
 export async function stopTracking(): Promise<void> {
